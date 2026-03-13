@@ -70,13 +70,17 @@ const defaultRecipes = [
 
 export async function seedRecipesIfEmpty() {
   try {
-    const [result] = await db.select({ total: count() }).from(recipesTable);
-    if (result.total === 0) {
-      console.log("No recipes found, seeding default recipes...");
-      await db.insert(recipesTable).values(defaultRecipes).onConflictDoNothing();
-      console.log(`Seeded ${defaultRecipes.length} default recipes`);
+    const existing = await db.select({ name: recipesTable.name }).from(recipesTable);
+    const existingNames = new Set(existing.map(r => r.name));
+
+    const missingRecipes = defaultRecipes.filter(r => !existingNames.has(r.name));
+
+    if (missingRecipes.length > 0) {
+      console.log(`Seeding ${missingRecipes.length} missing default recipes...`);
+      await db.insert(recipesTable).values(missingRecipes);
+      console.log(`Seeded: ${missingRecipes.map(r => r.name).join(", ")}`);
     } else {
-      console.log(`Found ${result.total} recipes, skipping seed`);
+      console.log(`All ${defaultRecipes.length} default recipes already exist, skipping seed`);
     }
   } catch (err) {
     console.error("Failed to seed recipes:", err);
