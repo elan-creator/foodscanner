@@ -1,7 +1,7 @@
 import { useListProducts, useGetSuggestedRecipes } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, AlertTriangle, ShoppingCart, ChefHat } from "lucide-react";
+import { Package, AlertTriangle, ShoppingCart, ChefHat, Youtube, Check, X } from "lucide-react";
 
 function getDaysUntil(date: string | null | undefined): number | null {
   if (!date) return null;
@@ -30,7 +30,7 @@ export default function Dashboard() {
 
   const categories = [...new Set(products.map(p => p.category))];
   const recentProducts = products.slice(0, 5);
-  const topRecipes = suggestions.filter(r => r.matchPercentage > 0).slice(0, 3);
+  const topRecipes = suggestions.filter(r => r.matchPercentage > 0).slice(0, 5);
 
   if (productsLoading || recipesLoading) {
     return (
@@ -148,25 +148,55 @@ export default function Dashboard() {
       </Card>
 
       {topRecipes.length > 0 && (
-        <Card>
+        <Card className="border-primary/20">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <ChefHat className="h-4 w-4 text-primary" />
-              추천 레시피
+              보유 식재료 기반 추천 레시피
             </CardTitle>
+            <p className="text-xs text-muted-foreground">현재 보유한 식재료로 만들 수 있는 요리입니다</p>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="space-y-3">
             {topRecipes.map(recipe => (
-              <div key={recipe.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                <div>
-                  <p className="font-medium text-sm">{recipe.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {recipe.matchedIngredients.length}/{recipe.ingredients.length} 재료 보유
-                  </p>
+              <div key={recipe.id} className="p-3 rounded-lg border bg-card hover:shadow-sm transition-shadow">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-sm">{recipe.name}</h3>
+                      <Badge className={`text-xs ${
+                        recipe.matchPercentage >= 80 ? "bg-primary" :
+                        recipe.matchPercentage >= 50 ? "bg-orange-500" :
+                        "bg-muted-foreground"
+                      }`}>
+                        {recipe.matchPercentage}% 일치
+                      </Badge>
+                    </div>
+                    {recipe.description && (
+                      <p className="text-xs text-muted-foreground mt-1">{recipe.description}</p>
+                    )}
+                  </div>
+                  <a
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(recipe.name + " 레시피 만들기")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 p-2 rounded-lg hover:bg-red-50 transition-colors flex-shrink-0"
+                    title="YouTube에서 레시피 영상 보기"
+                  >
+                    <Youtube className="h-5 w-5 text-red-500" />
+                  </a>
                 </div>
-                <Badge className={`text-xs ${recipe.matchPercentage >= 80 ? "bg-primary" : recipe.matchPercentage >= 50 ? "bg-orange-500" : "bg-muted-foreground"}`}>
-                  {recipe.matchPercentage}%
-                </Badge>
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {recipe.matchedIngredients.map((ing, i) => (
+                    <Badge key={i} variant="secondary" className="text-xs gap-1">
+                      <Check className="h-2.5 w-2.5 text-primary" /> {ing}
+                    </Badge>
+                  ))}
+                  {recipe.missingIngredients.map((ing, i) => (
+                    <Badge key={i} variant="outline" className="text-xs gap-1 text-muted-foreground">
+                      <X className="h-2.5 w-2.5 text-destructive" /> {ing}
+                    </Badge>
+                  ))}
+                </div>
               </div>
             ))}
           </CardContent>
