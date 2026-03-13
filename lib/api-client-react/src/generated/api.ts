@@ -20,10 +20,14 @@ import type {
   CreateProductBody,
   CreateRecipeBody,
   ErrorResponse,
+  ExternalRecipe,
+  ExternalRecipeDetail,
   HealthStatus,
   Product,
   Recipe,
   RecipeWithMatch,
+  SearchExternalRecipesByIngredientParams,
+  SearchExternalRecipesParams,
   UpdateProductBody,
 } from "./api.schemas";
 
@@ -761,6 +765,308 @@ export function useGetSuggestedRecipes<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetSuggestedRecipesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Search for recipes from TheMealDB API by keyword
+ * @summary Search external recipes from TheMealDB
+ */
+export const getSearchExternalRecipesUrl = (
+  params: SearchExternalRecipesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/recipes/external/search?${stringifiedParams}`
+    : `/api/recipes/external/search`;
+};
+
+export const searchExternalRecipes = async (
+  params: SearchExternalRecipesParams,
+  options?: RequestInit,
+): Promise<ExternalRecipe[]> => {
+  return customFetch<ExternalRecipe[]>(getSearchExternalRecipesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getSearchExternalRecipesQueryKey = (
+  params?: SearchExternalRecipesParams,
+) => {
+  return [`/api/recipes/external/search`, ...(params ? [params] : [])] as const;
+};
+
+export const getSearchExternalRecipesQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchExternalRecipes>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchExternalRecipesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchExternalRecipes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getSearchExternalRecipesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof searchExternalRecipes>>
+  > = ({ signal }) =>
+    searchExternalRecipes(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchExternalRecipes>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type SearchExternalRecipesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchExternalRecipes>>
+>;
+export type SearchExternalRecipesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Search external recipes from TheMealDB
+ */
+
+export function useSearchExternalRecipes<
+  TData = Awaited<ReturnType<typeof searchExternalRecipes>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchExternalRecipesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchExternalRecipes>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSearchExternalRecipesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Search for recipes from TheMealDB by ingredient name
+ * @summary Search external recipes by ingredient
+ */
+export const getSearchExternalRecipesByIngredientUrl = (
+  params: SearchExternalRecipesByIngredientParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/recipes/external/by-ingredient?${stringifiedParams}`
+    : `/api/recipes/external/by-ingredient`;
+};
+
+export const searchExternalRecipesByIngredient = async (
+  params: SearchExternalRecipesByIngredientParams,
+  options?: RequestInit,
+): Promise<ExternalRecipe[]> => {
+  return customFetch<ExternalRecipe[]>(
+    getSearchExternalRecipesByIngredientUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getSearchExternalRecipesByIngredientQueryKey = (
+  params?: SearchExternalRecipesByIngredientParams,
+) => {
+  return [
+    `/api/recipes/external/by-ingredient`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getSearchExternalRecipesByIngredientQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchExternalRecipesByIngredientParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getSearchExternalRecipesByIngredientQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>
+  > = ({ signal }) =>
+    searchExternalRecipesByIngredient(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type SearchExternalRecipesByIngredientQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>
+>;
+export type SearchExternalRecipesByIngredientQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Search external recipes by ingredient
+ */
+
+export function useSearchExternalRecipesByIngredient<
+  TData = Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SearchExternalRecipesByIngredientParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof searchExternalRecipesByIngredient>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getSearchExternalRecipesByIngredientQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Get full recipe details from TheMealDB by meal ID
+ * @summary Get external recipe detail
+ */
+export const getGetExternalRecipeDetailUrl = (id: string) => {
+  return `/api/recipes/external/${id}`;
+};
+
+export const getExternalRecipeDetail = async (
+  id: string,
+  options?: RequestInit,
+): Promise<ExternalRecipeDetail> => {
+  return customFetch<ExternalRecipeDetail>(getGetExternalRecipeDetailUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetExternalRecipeDetailQueryKey = (id: string) => {
+  return [`/api/recipes/external/${id}`] as const;
+};
+
+export const getGetExternalRecipeDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExternalRecipeDetail>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExternalRecipeDetail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetExternalRecipeDetailQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getExternalRecipeDetail>>
+  > = ({ signal }) =>
+    getExternalRecipeDetail(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExternalRecipeDetail>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetExternalRecipeDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExternalRecipeDetail>>
+>;
+export type GetExternalRecipeDetailQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get external recipe detail
+ */
+
+export function useGetExternalRecipeDetail<
+  TData = Awaited<ReturnType<typeof getExternalRecipeDetail>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExternalRecipeDetail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetExternalRecipeDetailQueryOptions(id, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

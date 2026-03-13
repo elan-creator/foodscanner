@@ -162,6 +162,74 @@ export const GetSuggestedRecipesResponse = zod.array(
 );
 
 /**
+ * Search for recipes from TheMealDB API by keyword
+ * @summary Search external recipes from TheMealDB
+ */
+export const SearchExternalRecipesQueryParams = zod.object({
+  query: zod.coerce.string(),
+});
+
+export const SearchExternalRecipesResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  area: zod.string().nullish(),
+  thumbnail: zod.string().nullish(),
+  youtubeUrl: zod.string().nullish(),
+  youtubeSearchUrl: zod.string(),
+});
+export const SearchExternalRecipesResponse = zod.array(
+  SearchExternalRecipesResponseItem,
+);
+
+/**
+ * Search for recipes from TheMealDB by ingredient name
+ * @summary Search external recipes by ingredient
+ */
+export const SearchExternalRecipesByIngredientQueryParams = zod.object({
+  ingredient: zod.coerce.string(),
+});
+
+export const SearchExternalRecipesByIngredientResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  area: zod.string().nullish(),
+  thumbnail: zod.string().nullish(),
+  youtubeUrl: zod.string().nullish(),
+  youtubeSearchUrl: zod.string(),
+});
+export const SearchExternalRecipesByIngredientResponse = zod.array(
+  SearchExternalRecipesByIngredientResponseItem,
+);
+
+/**
+ * Get full recipe details from TheMealDB by meal ID
+ * @summary Get external recipe detail
+ */
+export const GetExternalRecipeDetailParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const GetExternalRecipeDetailResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  category: zod.string().nullish(),
+  area: zod.string().nullish(),
+  instructions: zod.string(),
+  thumbnail: zod.string().nullish(),
+  youtubeUrl: zod.string().nullish(),
+  youtubeSearchUrl: zod.string(),
+  source: zod.string().nullish(),
+  ingredients: zod.array(
+    zod.object({
+      name: zod.string(),
+      measure: zod.string(),
+    }),
+  ),
+});
+
+/**
  * @summary Delete a recipe
  */
 export const DeleteRecipeParams = zod.object({

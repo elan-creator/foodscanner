@@ -197,6 +197,76 @@ paths:
                 items:
                   $ref: "#/components/schemas/RecipeWithMatch"
 
+  /recipes/external/search:
+    get:
+      operationId: searchExternalRecipes
+      tags: [recipes]
+      summary: Search external recipes from TheMealDB
+      description: Search for recipes from TheMealDB API by keyword
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: External recipe search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExternalRecipe"
+
+  /recipes/external/by-ingredient:
+    get:
+      operationId: searchExternalRecipesByIngredient
+      tags: [recipes]
+      summary: Search external recipes by ingredient
+      description: Search for recipes from TheMealDB by ingredient name
+      parameters:
+        - name: ingredient
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: External recipe search results by ingredient
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExternalRecipe"
+
+  /recipes/external/{id}:
+    get:
+      operationId: getExternalRecipeDetail
+      tags: [recipes]
+      summary: Get external recipe detail
+      description: Get full recipe details from TheMealDB by meal ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: External recipe detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExternalRecipeDetail"
+        "404":
+          description: Recipe not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /recipes/{id}:
     delete:
       operationId: deleteRecipe
@@ -416,3 +486,68 @@ components:
         - matchedIngredients
         - missingIngredients
         - matchPercentage
+
+    ExternalRecipe:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: ["string", "null"]
+        area:
+          type: ["string", "null"]
+        thumbnail:
+          type: ["string", "null"]
+        youtubeUrl:
+          type: ["string", "null"]
+        youtubeSearchUrl:
+          type: string
+      required:
+        - id
+        - name
+        - youtubeSearchUrl
+
+    ExternalRecipeDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: ["string", "null"]
+        area:
+          type: ["string", "null"]
+        instructions:
+          type: string
+        thumbnail:
+          type: ["string", "null"]
+        youtubeUrl:
+          type: ["string", "null"]
+        youtubeSearchUrl:
+          type: string
+        source:
+          type: ["string", "null"]
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExternalIngredient"
+      required:
+        - id
+        - name
+        - instructions
+        - youtubeSearchUrl
+        - ingredients
+
+    ExternalIngredient:
+      type: object
+      properties:
+        name:
+          type: string
+        measure:
+          type: string
+      required:
+        - name
+        - measure

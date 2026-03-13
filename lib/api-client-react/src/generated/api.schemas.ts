@@ -100,3 +100,48 @@ export interface RecipeWithMatch {
   missingIngredients: string[];
   matchPercentage: number;
 }
+
+export interface ExternalRecipe {
+  id: string;
+  name: string;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  area?: string | null;
+  /** @nullable */
+  thumbnail?: string | null;
+  /** @nullable */
+  youtubeUrl?: string | null;
+  youtubeSearchUrl: string;
+}
+
+export interface ExternalIngredient {
+  name: string;
+  measure: string;
+}
+
+export interface ExternalRecipeDetail {
+  id: string;
+  name: string;
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  area?: string | null;
+  instructions: string;
+  /** @nullable */
+  thumbnail?: string | null;
+  /** @nullable */
+  youtubeUrl?: string | null;
+  youtubeSearchUrl: string;
+  /** @nullable */
+  source?: string | null;
+  ingredients: ExternalIngredient[];
+}
+
+export type SearchExternalRecipesParams = {
+  query: string;
+};
+
+export type SearchExternalRecipesByIngredientParams = {
+  ingredient: string;
+};

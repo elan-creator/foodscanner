@@ -46,6 +46,8 @@ Korean-language grocery/pantry management web app.
 - **Product Management**: CRUD for grocery items with search, category filter, expiry tracking
 - **Barcode Scanner**: Camera-based barcode scanning using html5-qrcode library
 - **Recipe System**: Recipe CRUD with ingredient-based matching suggestions
+- **External Recipe Search**: Search TheMealDB for recipes by name or ingredient, view details, save to local recipes
+- **YouTube Integration**: Each recipe links to YouTube search for cooking videos; external recipes include YouTube video links
 
 ### Database Tables
 - `products` - Grocery items with name, barcode, category, purchase/expiry dates, quantity, unit, memo
@@ -57,6 +59,9 @@ Korean-language grocery/pantry management web app.
 - `GET/POST /api/recipes` - List/create recipes
 - `DELETE /api/recipes/:id` - Delete recipe
 - `GET /api/recipes/suggestions` - Get recipe suggestions based on available products
+- `GET /api/recipes/external/search?query=...` - Search TheMealDB recipes by name
+- `GET /api/recipes/external/by-ingredient?ingredient=...` - Search TheMealDB recipes by ingredient
+- `GET /api/recipes/external/:id` - Get TheMealDB recipe detail
 
 ### Key Libraries
 - `html5-qrcode` - Barcode/QR scanning via camera
