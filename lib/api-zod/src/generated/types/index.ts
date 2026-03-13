@@ -6,4 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createProductBody";
+export * from "./createRecipeBody";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./product";
+export * from "./recipe";
+export * from "./recipeWithMatch";
+export * from "./updateProductBody";

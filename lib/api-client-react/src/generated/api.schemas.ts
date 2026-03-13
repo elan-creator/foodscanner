@@ -8,3 +8,95 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  /** @nullable */
+  barcode?: string | null;
+  category: string;
+  purchaseDate: string;
+  /** @nullable */
+  expiryDate?: string | null;
+  quantity: number;
+  unit: string;
+  /** @nullable */
+  memo?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProductBody {
+  name: string;
+  /** @nullable */
+  barcode?: string | null;
+  category: string;
+  purchaseDate?: string;
+  /** @nullable */
+  expiryDate?: string | null;
+  quantity?: number;
+  unit?: string;
+  /** @nullable */
+  memo?: string | null;
+}
+
+export interface UpdateProductBody {
+  name?: string;
+  /** @nullable */
+  barcode?: string | null;
+  category?: string;
+  purchaseDate?: string;
+  /** @nullable */
+  expiryDate?: string | null;
+  quantity?: number;
+  unit?: string;
+  /** @nullable */
+  memo?: string | null;
+}
+
+export interface Recipe {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  ingredients: string[];
+  instructions: string;
+  /** @nullable */
+  cookingTime?: number | null;
+  /** @nullable */
+  servings?: number | null;
+  createdAt: string;
+}
+
+export interface CreateRecipeBody {
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  ingredients: string[];
+  instructions: string;
+  /** @nullable */
+  cookingTime?: number | null;
+  /** @nullable */
+  servings?: number | null;
+}
+
+export interface RecipeWithMatch {
+  id: number;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  ingredients: string[];
+  instructions: string;
+  /** @nullable */
+  cookingTime?: number | null;
+  /** @nullable */
+  servings?: number | null;
+  createdAt: string;
+  matchedIngredients: string[];
+  missingIngredients: string[];
+  matchPercentage: number;
+}

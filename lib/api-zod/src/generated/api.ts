@@ -14,3 +14,156 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Returns all registered products sorted by purchase date
+ * @summary List all products
+ */
+export const ListProductsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  barcode: zod.string().nullish(),
+  category: zod.string(),
+  purchaseDate: zod.date(),
+  expiryDate: zod.date().nullish(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  memo: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+export const ListProductsResponse = zod.array(ListProductsResponseItem);
+
+/**
+ * Add a new product/ingredient with barcode and purchase info
+ * @summary Register a new product
+ */
+export const createProductBodyQuantityDefault = 1;
+export const createProductBodyUnitDefault = `개`;
+
+export const CreateProductBody = zod.object({
+  name: zod.string(),
+  barcode: zod.string().nullish(),
+  category: zod.string(),
+  purchaseDate: zod.date().optional(),
+  expiryDate: zod.date().nullish(),
+  quantity: zod.number().default(createProductBodyQuantityDefault),
+  unit: zod.string().default(createProductBodyUnitDefault),
+  memo: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a product by ID
+ */
+export const GetProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  barcode: zod.string().nullish(),
+  category: zod.string(),
+  purchaseDate: zod.date(),
+  expiryDate: zod.date().nullish(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  memo: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Update a product
+ */
+export const UpdateProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductBody = zod.object({
+  name: zod.string().optional(),
+  barcode: zod.string().nullish(),
+  category: zod.string().optional(),
+  purchaseDate: zod.date().optional(),
+  expiryDate: zod.date().nullish(),
+  quantity: zod.number().optional(),
+  unit: zod.string().optional(),
+  memo: zod.string().nullish(),
+});
+
+export const UpdateProductResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  barcode: zod.string().nullish(),
+  category: zod.string(),
+  purchaseDate: zod.date(),
+  expiryDate: zod.date().nullish(),
+  quantity: zod.number(),
+  unit: zod.string(),
+  memo: zod.string().nullish(),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+});
+
+/**
+ * @summary Delete a product
+ */
+export const DeleteProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * Returns all recipes
+ * @summary List all recipes
+ */
+export const ListRecipesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  ingredients: zod.array(zod.string()),
+  instructions: zod.string(),
+  cookingTime: zod.number().nullish(),
+  servings: zod.number().nullish(),
+  createdAt: zod.date(),
+});
+export const ListRecipesResponse = zod.array(ListRecipesResponseItem);
+
+/**
+ * @summary Create a new recipe
+ */
+export const CreateRecipeBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  ingredients: zod.array(zod.string()),
+  instructions: zod.string(),
+  cookingTime: zod.number().nullish(),
+  servings: zod.number().nullish(),
+});
+
+/**
+ * Returns recipes that can be made with currently available products
+ * @summary Get recipe suggestions based on available ingredients
+ */
+export const GetSuggestedRecipesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  ingredients: zod.array(zod.string()),
+  instructions: zod.string(),
+  cookingTime: zod.number().nullish(),
+  servings: zod.number().nullish(),
+  createdAt: zod.date(),
+  matchedIngredients: zod.array(zod.string()),
+  missingIngredients: zod.array(zod.string()),
+  matchPercentage: zod.number(),
+});
+export const GetSuggestedRecipesResponse = zod.array(
+  GetSuggestedRecipesResponseItem,
+);
+
+/**
+ * @summary Delete a recipe
+ */
+export const DeleteRecipeParams = zod.object({
+  id: zod.coerce.number(),
+});

@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Product/ingredient operations
+  - name: recipes
+    description: Recipe operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,196 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      description: Returns all registered products sorted by purchase date
+      responses:
+        "200":
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Register a new product
+      description: Add a new product/ingredient with barcode and purchase info
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductBody"
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductBody"
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Product deleted
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /recipes:
+    get:
+      operationId: listRecipes
+      tags: [recipes]
+      summary: List all recipes
+      description: Returns all recipes
+      responses:
+        "200":
+          description: Recipe list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recipe"
+    post:
+      operationId: createRecipe
+      tags: [recipes]
+      summary: Create a new recipe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecipeBody"
+      responses:
+        "201":
+          description: Recipe created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /recipes/suggestions:
+    get:
+      operationId: getSuggestedRecipes
+      tags: [recipes]
+      summary: Get recipe suggestions based on available ingredients
+      description: Returns recipes that can be made with currently available products
+      responses:
+        "200":
+          description: Suggested recipes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecipeWithMatch"
+
+  /recipes/{id}:
+    delete:
+      operationId: deleteRecipe
+      tags: [recipes]
+      summary: Delete a recipe
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Recipe deleted
+        "404":
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +228,191 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        barcode:
+          type: ["string", "null"]
+        category:
+          type: string
+        purchaseDate:
+          type: string
+          format: date-time
+        expiryDate:
+          type: ["string", "null"]
+          format: date-time
+        quantity:
+          type: integer
+        unit:
+          type: string
+        memo:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - category
+        - purchaseDate
+        - quantity
+        - unit
+        - createdAt
+        - updatedAt
+
+    CreateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+        barcode:
+          type: ["string", "null"]
+        category:
+          type: string
+        purchaseDate:
+          type: string
+          format: date-time
+        expiryDate:
+          type: ["string", "null"]
+          format: date-time
+        quantity:
+          type: integer
+          default: 1
+        unit:
+          type: string
+          default: "개"
+        memo:
+          type: ["string", "null"]
+      required:
+        - name
+        - category
+
+    UpdateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+        barcode:
+          type: ["string", "null"]
+        category:
+          type: string
+        purchaseDate:
+          type: string
+          format: date-time
+        expiryDate:
+          type: ["string", "null"]
+          format: date-time
+        quantity:
+          type: integer
+        unit:
+          type: string
+        memo:
+          type: ["string", "null"]
+
+    Recipe:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        ingredients:
+          type: array
+          items:
+            type: string
+        instructions:
+          type: string
+        cookingTime:
+          type: ["integer", "null"]
+        servings:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - ingredients
+        - instructions
+        - createdAt
+
+    CreateRecipeBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        ingredients:
+          type: array
+          items:
+            type: string
+        instructions:
+          type: string
+        cookingTime:
+          type: ["integer", "null"]
+        servings:
+          type: ["integer", "null"]
+      required:
+        - name
+        - ingredients
+        - instructions
+
+    RecipeWithMatch:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        ingredients:
+          type: array
+          items:
+            type: string
+        instructions:
+          type: string
+        cookingTime:
+          type: ["integer", "null"]
+        servings:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        matchedIngredients:
+          type: array
+          items:
+            type: string
+        missingIngredients:
+          type: array
+          items:
+            type: string
+        matchPercentage:
+          type: number
+      required:
+        - id
+        - name
+        - ingredients
+        - instructions
+        - createdAt
+        - matchedIngredients
+        - missingIngredients
+        - matchPercentage

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "식재료 관리"
+version = "1.0.0"
+id = "artifacts/pantry-tracker"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 22083
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/pantry-tracker run dev"
+
+[services.env]
+PORT = "22083"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/pantry-tracker", "run", "build"]
+publicDir = "artifacts/pantry-tracker/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
