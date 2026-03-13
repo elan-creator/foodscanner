@@ -12,14 +12,22 @@ import type { ListProductsResponseItem } from "@workspace/api-client-react";
 const CATEGORIES = ["채소", "과일", "육류", "해산물", "유제품", "음료", "조미료", "냉동식품", "과자/간식", "기타"];
 const UNITS = ["개", "g", "kg", "ml", "L", "팩", "병", "봉지"];
 
+interface InitialData {
+  name: string;
+  category: string;
+  quantity: string;
+  unit: string;
+}
+
 interface Props {
   open: boolean;
   onClose: () => void;
   product?: ListProductsResponseItem;
   initialBarcode?: string;
+  initialData?: InitialData;
 }
 
-export default function ProductFormDialog({ open, onClose, product, initialBarcode }: Props) {
+export default function ProductFormDialog({ open, onClose, product, initialBarcode, initialData }: Props) {
   const queryClient = useQueryClient();
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -51,18 +59,18 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
       });
     } else {
       setForm({
-        name: "",
+        name: initialData?.name || "",
         barcode: initialBarcode || "",
-        category: "기타",
+        category: initialData?.category || "기타",
         price: "",
         purchaseDate: new Date().toISOString().split("T")[0],
         expiryDate: "",
-        quantity: "1",
-        unit: "개",
+        quantity: initialData?.quantity || "1",
+        unit: initialData?.unit || "개",
         memo: "",
       });
     }
-  }, [product, initialBarcode, open]);
+  }, [product, initialBarcode, initialData, open]);
 
   const handleSubmit = () => {
     if (!form.name || !form.category || !form.price) return;

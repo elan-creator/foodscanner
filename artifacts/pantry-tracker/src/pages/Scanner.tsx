@@ -1,20 +1,54 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Camera, RotateCcw } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Camera, RotateCcw, Loader2, CheckCircle, AlertCircle } from "lucide-react";
 import ProductFormDialog from "@/components/ProductFormDialog";
+
+interface BarcodeProduct {
+  found: boolean;
+  barcode: string;
+  name?: string;
+  category?: string;
+  quantity?: number;
+  unit?: string;
+}
 
 export default function Scanner() {
   const [scannedBarcode, setScannedBarcode] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lookupResult, setLookupResult] = useState<BarcodeProduct | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
   const scannerRef = useRef<HTMLDivElement>(null);
   const html5QrcodeScannerRef = useRef<any>(null);
+
+  const lookupBarcode = async (code: string) => {
+    setLookingUp(true);
+    setLookupResult(null);
+    try {
+      const res = await fetch(`/api/barcode/${code}`);
+      if (res.ok) {
+        const data: BarcodeProduct = await res.json();
+        setLookupResult(data);
+        if (data.found) {
+          setShowForm(true);
+        }
+      } else {
+        setLookupResult({ found: false, barcode: code });
+      }
+    } catch {
+      setLookupResult({ found: false, barcode: code });
+    } finally {
+      setLookingUp(false);
+    }
+  };
 
   const startScanner = async () => {
     setError(null);
     setScannedBarcode(null);
+    setLookupResult(null);
 
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
@@ -40,9 +74,9 @@ export default function Scanner() {
         },
         (decodedText: string) => {
           setScannedBarcode(decodedText);
-          setShowForm(true);
           setScanning(false);
           scanner.stop().catch(() => {});
+          lookupBarcode(decodedText);
         },
         () => {}
       );
@@ -63,13 +97,24 @@ export default function Scanner() {
   const handleFormClose = () => {
     setShowForm(false);
     setScannedBarcode(null);
+    setLookupResult(null);
   };
+
+  const memoizedInitialData = useMemo(() => {
+    if (!lookupResult?.found) return undefined;
+    return {
+      name: lookupResult.name || "",
+      category: lookupResult.category || "기타",
+      quantity: String(lookupResult.quantity || 1),
+      unit: lookupResult.unit || "개",
+    };
+  }, [lookupResult]);
 
   return (
     <div className="space-y-6 pb-24">
       <div>
         <h1 className="text-2xl font-bold">바코드 스캔</h1>
-        <p className="text-muted-foreground text-sm mt-1">상품의 바코드를 스캔하여 식재료를 등록하세요</p>
+        <p className="text-muted-foreground text-sm mt-1">상품의 바코드를 스캔하면 자동으로 상품정보를 불러옵니다</p>
       </div>
 
       <Card>
@@ -118,13 +163,44 @@ export default function Scanner() {
             </div>
           )}
 
-          {scannedBarcode && !showForm && (
-            <div className="mt-4 p-3 rounded-lg bg-primary/10 text-center">
-              <p className="text-sm font-medium">스캔 완료!</p>
-              <p className="text-lg font-mono mt-1">{scannedBarcode}</p>
-              <div className="flex gap-2 justify-center mt-3">
+          {scannedBarcode && lookingUp && (
+            <div className="mt-4 p-4 rounded-lg bg-primary/5 border border-primary/20 text-center">
+              <Loader2 className="h-5 w-5 animate-spin mx-auto text-primary" />
+              <p className="text-sm font-medium mt-2">상품 정보 조회 중...</p>
+              <p className="text-xs text-muted-foreground font-mono mt-1">{scannedBarcode}</p>
+            </div>
+          )}
+
+          {scannedBarcode && !lookingUp && lookupResult && !showForm && (
+            <div className="mt-4 p-4 rounded-lg border space-y-3">
+              {lookupResult.found ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    <span className="text-sm font-medium text-green-700">상품 정보를 찾았습니다!</span>
+                  </div>
+                  <div className="p-3 rounded-lg bg-muted/50 space-y-1">
+                    <p className="font-semibold text-sm">{lookupResult.name}</p>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">{lookupResult.category}</Badge>
+                      <span className="text-xs text-muted-foreground">{lookupResult.quantity} {lookupResult.unit}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground font-mono">{scannedBarcode}</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-orange-500" />
+                    <span className="text-sm font-medium text-orange-700">상품 정보를 찾을 수 없습니다</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">바코드: <span className="font-mono">{scannedBarcode}</span></p>
+                  <p className="text-xs text-muted-foreground">직접 정보를 입력하여 등록할 수 있습니다.</p>
+                </>
+              )}
+              <div className="flex gap-2">
                 <Button size="sm" onClick={() => setShowForm(true)}>
-                  식재료 등록
+                  {lookupResult.found ? "확인 후 등록" : "직접 입력하여 등록"}
                 </Button>
                 <Button size="sm" variant="outline" onClick={startScanner}>
                   <RotateCcw className="h-4 w-4 mr-1" />
@@ -141,8 +217,8 @@ export default function Scanner() {
           <h3 className="font-medium text-sm mb-2">사용 안내</h3>
           <ul className="space-y-1 text-xs text-muted-foreground">
             <li>• 상품의 바코드를 카메라에 비춰주세요</li>
-            <li>• 바코드가 인식되면 자동으로 등록 폼이 열립니다</li>
-            <li>• 상품명과 카테고리를 입력하고 저장하세요</li>
+            <li>• 바코드가 인식되면 자동으로 상품 정보를 조회합니다</li>
+            <li>• 상품 정보가 있으면 자동으로 입력되고, 없으면 직접 입력할 수 있습니다</li>
             <li>• HTTPS 환경에서만 카메라 접근이 가능합니다</li>
           </ul>
         </CardContent>
@@ -152,6 +228,7 @@ export default function Scanner() {
         open={showForm}
         onClose={handleFormClose}
         initialBarcode={scannedBarcode || undefined}
+        initialData={memoizedInitialData}
       />
     </div>
   );
