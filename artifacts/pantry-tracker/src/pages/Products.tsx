@@ -119,7 +119,13 @@ export default function Products() {
                       <Badge variant="secondary" className="text-xs">{product.category}</Badge>
                       {getExpiryBadge(product.expiryDate)}
                     </div>
-                    <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
+                    <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                      {product.price != null && (
+                        <>
+                          <span className="font-semibold text-foreground">{product.price.toLocaleString()}원</span>
+                          <span>•</span>
+                        </>
+                      )}
                       <span>{product.quantity} {product.unit}</span>
                       <span>•</span>
                       <span>구매: {getDaysSince(product.purchaseDate) === 0 ? "오늘" : `${getDaysSince(product.purchaseDate)}일 전`}</span>

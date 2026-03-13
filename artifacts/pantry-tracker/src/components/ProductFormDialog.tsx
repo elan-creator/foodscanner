@@ -28,6 +28,7 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
     name: "",
     barcode: "",
     category: "기타",
+    price: "",
     purchaseDate: new Date().toISOString().split("T")[0],
     expiryDate: "",
     quantity: "1",
@@ -41,6 +42,7 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
         name: product.name,
         barcode: product.barcode || "",
         category: product.category,
+        price: product.price != null ? String(product.price) : "",
         purchaseDate: new Date(product.purchaseDate).toISOString().split("T")[0],
         expiryDate: product.expiryDate ? new Date(product.expiryDate).toISOString().split("T")[0] : "",
         quantity: String(product.quantity),
@@ -52,6 +54,7 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
         name: "",
         barcode: initialBarcode || "",
         category: "기타",
+        price: "",
         purchaseDate: new Date().toISOString().split("T")[0],
         expiryDate: "",
         quantity: "1",
@@ -62,12 +65,13 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
   }, [product, initialBarcode, open]);
 
   const handleSubmit = () => {
-    if (!form.name || !form.category) return;
+    if (!form.name || !form.category || !form.price) return;
 
     const data = {
       name: form.name,
       barcode: form.barcode || null,
       category: form.category,
+      price: parseInt(form.price) || null,
       purchaseDate: new Date(form.purchaseDate).toISOString(),
       expiryDate: form.expiryDate ? new Date(form.expiryDate).toISOString() : null,
       quantity: parseInt(form.quantity) || 1,
@@ -106,11 +110,21 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
             />
           </div>
           <div>
+            <Label>가격 (원) *</Label>
+            <Input
+              type="number"
+              min="0"
+              value={form.price}
+              onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
+              placeholder="예: 3500"
+            />
+          </div>
+          <div>
             <Label>바코드</Label>
             <Input
               value={form.barcode}
               onChange={e => setForm(f => ({ ...f, barcode: e.target.value }))}
-              placeholder="바코드 번호"
+              placeholder="바코드 번호 (선택사항)"
               className="font-mono"
             />
           </div>
@@ -181,7 +195,7 @@ export default function ProductFormDialog({ open, onClose, product, initialBarco
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>취소</Button>
-          <Button onClick={handleSubmit} disabled={!form.name || isPending}>
+          <Button onClick={handleSubmit} disabled={!form.name || !form.price || isPending}>
             {isPending ? "저장 중..." : product ? "수정" : "등록"}
           </Button>
         </DialogFooter>

@@ -317,6 +317,8 @@ components:
           type: ["string", "null"]
         category:
           type: string
+        price:
+          type: ["integer", "null"]
         purchaseDate:
           type: string
           format: date-time
@@ -354,6 +356,8 @@ components:
           type: ["string", "null"]
         category:
           type: string
+        price:
+          type: ["integer", "null"]
         purchaseDate:
           type: string
           format: date-time
@@ -371,6 +375,7 @@ components:
       required:
         - name
         - category
+        - price
 
     UpdateProductBody:
       type: object
@@ -381,6 +386,8 @@ components:
           type: ["string", "null"]
         category:
           type: string
+        price:
+          type: ["integer", "null"]
         purchaseDate:
           type: string
           format: date-time

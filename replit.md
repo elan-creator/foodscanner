@@ -50,7 +50,7 @@ Korean-language grocery/pantry management web app.
 - **YouTube Integration**: Each recipe links to YouTube search for cooking videos; external recipes include YouTube video links
 
 ### Database Tables
-- `products` - Grocery items with name, barcode, category, purchase/expiry dates, quantity, unit, memo
+- `products` - Grocery items with name, barcode, category, price, purchase/expiry dates, quantity, unit, memo
 - `recipes` - Recipes with ingredients list, instructions, cooking time, servings
 
 ### API Endpoints

@@ -7,6 +7,7 @@ export const productsTable = pgTable("products", {
   name: text("name").notNull(),
   barcode: text("barcode"),
   category: text("category").notNull(),
+  price: integer("price"),
   purchaseDate: timestamp("purchase_date", { withTimezone: true }).notNull().defaultNow(),
   expiryDate: timestamp("expiry_date", { withTimezone: true }),
   quantity: integer("quantity").notNull().default(1),

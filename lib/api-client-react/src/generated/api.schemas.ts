@@ -19,6 +19,8 @@ export interface Product {
   /** @nullable */
   barcode?: string | null;
   category: string;
+  /** @nullable */
+  price?: number | null;
   purchaseDate: string;
   /** @nullable */
   expiryDate?: string | null;
@@ -35,6 +37,8 @@ export interface CreateProductBody {
   /** @nullable */
   barcode?: string | null;
   category: string;
+  /** @nullable */
+  price: number | null;
   purchaseDate?: string;
   /** @nullable */
   expiryDate?: string | null;
@@ -49,6 +53,8 @@ export interface UpdateProductBody {
   /** @nullable */
   barcode?: string | null;
   category?: string;
+  /** @nullable */
+  price?: number | null;
   purchaseDate?: string;
   /** @nullable */
   expiryDate?: string | null;

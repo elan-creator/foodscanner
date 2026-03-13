@@ -23,7 +23,11 @@ router.get("/products", async (_req, res): Promise<void> => {
 });
 
 router.post("/products", async (req, res): Promise<void> => {
-  const parsed = CreateProductBody.safeParse(req.body);
+  const body = { ...req.body };
+  if (typeof body.purchaseDate === "string") body.purchaseDate = new Date(body.purchaseDate);
+  if (typeof body.expiryDate === "string") body.expiryDate = new Date(body.expiryDate);
+
+  const parsed = CreateProductBody.safeParse(body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
@@ -31,8 +35,8 @@ router.post("/products", async (req, res): Promise<void> => {
 
   const data = {
     ...parsed.data,
-    purchaseDate: parsed.data.purchaseDate ? new Date(parsed.data.purchaseDate) : new Date(),
-    expiryDate: parsed.data.expiryDate ? new Date(parsed.data.expiryDate) : null,
+    purchaseDate: parsed.data.purchaseDate ?? new Date(),
+    expiryDate: parsed.data.expiryDate ?? null,
     quantity: parsed.data.quantity ?? 1,
     unit: parsed.data.unit ?? "개",
   };
@@ -69,7 +73,11 @@ router.patch("/products/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const parsed = UpdateProductBody.safeParse(req.body);
+  const body = { ...req.body };
+  if (typeof body.purchaseDate === "string") body.purchaseDate = new Date(body.purchaseDate);
+  if (typeof body.expiryDate === "string") body.expiryDate = new Date(body.expiryDate);
+
+  const parsed = UpdateProductBody.safeParse(body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
@@ -79,8 +87,9 @@ router.patch("/products/:id", async (req, res): Promise<void> => {
   if (parsed.data.name !== undefined) updateData.name = parsed.data.name;
   if (parsed.data.barcode !== undefined) updateData.barcode = parsed.data.barcode;
   if (parsed.data.category !== undefined) updateData.category = parsed.data.category;
-  if (parsed.data.purchaseDate !== undefined) updateData.purchaseDate = new Date(parsed.data.purchaseDate);
-  if (parsed.data.expiryDate !== undefined) updateData.expiryDate = parsed.data.expiryDate ? new Date(parsed.data.expiryDate) : null;
+  if (parsed.data.price !== undefined) updateData.price = parsed.data.price;
+  if (parsed.data.purchaseDate !== undefined) updateData.purchaseDate = parsed.data.purchaseDate;
+  if (parsed.data.expiryDate !== undefined) updateData.expiryDate = parsed.data.expiryDate ?? null;
   if (parsed.data.quantity !== undefined) updateData.quantity = parsed.data.quantity;
   if (parsed.data.unit !== undefined) updateData.unit = parsed.data.unit;
   if (parsed.data.memo !== undefined) updateData.memo = parsed.data.memo;

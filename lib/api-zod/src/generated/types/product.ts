@@ -12,6 +12,8 @@ export interface Product {
   /** @nullable */
   barcode?: string | null;
   category: string;
+  /** @nullable */
+  price?: number | null;
   purchaseDate: Date;
   /** @nullable */
   expiryDate?: Date | null;
