@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Dashboard from "@/pages/Dashboard";
 import Products from "@/pages/Products";
+import ProductDetail from "@/pages/ProductDetail";
 import Scanner from "@/pages/Scanner";
 import Recipes from "@/pages/Recipes";
 import NotFound from "@/pages/not-found";
@@ -47,6 +48,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/products/:id" component={ProductDetail} />
       <Route path="/products" component={Products} />
       <Route path="/scan" component={Scanner} />
       <Route path="/recipes" component={Recipes} />

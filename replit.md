@@ -42,8 +42,9 @@ artifacts-monorepo/
 Korean-language grocery/pantry management web app.
 
 ### Features
-- **Dashboard**: Overview of all items, expiring items, categories, recent purchases, recipe suggestions
-- **Product Management**: CRUD for grocery items with search, category filter, expiry tracking
+- **Dashboard**: Overview of all items, expiring items, categories, recent purchases, recipe suggestions. All product items are clickable and navigate to a detail page.
+- **Product Detail Page** (`/products/:id`): Full detail view with category, quantity, price, purchase date, expiry status badge, barcode, memo. Includes edit/delete actions and back navigation.
+- **Product Management**: CRUD for grocery items with search, category filter, expiry tracking. Product cards link to detail page.
 - **Barcode Scanner**: Camera-based barcode scanning using html5-qrcode library
 - **Recipe System**: Recipe CRUD with ingredient-based matching suggestions
 - **External Recipe Search**: Search TheMealDB for recipes by name or ingredient, view details, save to local recipes

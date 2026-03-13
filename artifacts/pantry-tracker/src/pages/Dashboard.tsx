@@ -1,7 +1,8 @@
 import { useListProducts, useGetSuggestedRecipes } from "@workspace/api-client-react";
+import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Package, AlertTriangle, ShoppingCart, ChefHat, Youtube, Check, X } from "lucide-react";
+import { Package, AlertTriangle, ShoppingCart, ChefHat, Youtube, Check, X, ChevronRight } from "lucide-react";
 
 function getDaysUntil(date: string | null | undefined): number | null {
   if (!date) return null;
@@ -104,18 +105,28 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="space-y-2">
             {expiredItems.map(item => (
-              <div key={item.id} className="flex items-center justify-between p-2 rounded-lg bg-red-50 border border-red-200">
-                <span className="font-medium text-sm">{item.name}</span>
-                <Badge variant="destructive" className="text-xs">만료됨</Badge>
-              </div>
+              <Link key={item.id} href={`/products/${item.id}`}>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-red-50 border border-red-200 cursor-pointer hover:bg-red-100 transition-colors">
+                  <span className="font-medium text-sm">{item.name}</span>
+                  <div className="flex items-center gap-1">
+                    <Badge variant="destructive" className="text-xs">만료됨</Badge>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                </div>
+              </Link>
             ))}
             {expiringItems.map(item => {
               const days = getDaysUntil(item.expiryDate);
               return (
-                <div key={item.id} className="flex items-center justify-between p-2 rounded-lg bg-orange-50 border border-orange-200">
-                  <span className="font-medium text-sm">{item.name}</span>
-                  <Badge className="text-xs bg-orange-500">{days}일 남음</Badge>
-                </div>
+                <Link key={item.id} href={`/products/${item.id}`}>
+                  <div className="flex items-center justify-between p-2 rounded-lg bg-orange-50 border border-orange-200 cursor-pointer hover:bg-orange-100 transition-colors">
+                    <span className="font-medium text-sm">{item.name}</span>
+                    <div className="flex items-center gap-1">
+                      <Badge className="text-xs bg-orange-500">{days}일 남음</Badge>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                  </div>
+                </Link>
               );
             })}
           </CardContent>
@@ -132,15 +143,20 @@ export default function Dashboard() {
           ) : (
             <div className="space-y-2">
               {recentProducts.map(item => (
-                <div key={item.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="text-xs">{item.category}</Badge>
-                    <span className="font-medium text-sm">{item.name}</span>
+                <Link key={item.id} href={`/products/${item.id}`}>
+                  <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary" className="text-xs">{item.category}</Badge>
+                      <span className="font-medium text-sm">{item.name}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground">
+                        {getDaysSince(item.purchaseDate) === 0 ? "오늘" : `${getDaysSince(item.purchaseDate)}일 전`}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
                   </div>
-                  <span className="text-xs text-muted-foreground">
-                    {getDaysSince(item.purchaseDate) === 0 ? "오늘" : `${getDaysSince(item.purchaseDate)}일 전`}
-                  </span>
-                </div>
+                </Link>
               ))}
             </div>
           )}

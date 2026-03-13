@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useListProducts, useDeleteProduct, getListProductsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Trash2, Edit, Plus } from "lucide-react";
+import { Search, Trash2, Edit, Plus, ChevronRight } from "lucide-react";
 import ProductFormDialog from "@/components/ProductFormDialog";
 import type { ListProductsResponseItem } from "@workspace/api-client-react";
 
@@ -110,47 +111,49 @@ export default function Products() {
       ) : (
         <div className="space-y-3">
           {filteredProducts.map(product => (
-            <Card key={product.id} className="overflow-hidden">
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold text-sm">{product.name}</h3>
-                      <Badge variant="secondary" className="text-xs">{product.category}</Badge>
-                      {getExpiryBadge(product.expiryDate)}
-                    </div>
-                    <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                      {product.price != null && (
-                        <>
-                          <span className="font-semibold text-foreground">{product.price.toLocaleString()}원</span>
-                          <span>•</span>
-                        </>
+            <Link key={product.id} href={`/products/${product.id}`}>
+              <Card className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-semibold text-sm">{product.name}</h3>
+                        <Badge variant="secondary" className="text-xs">{product.category}</Badge>
+                        {getExpiryBadge(product.expiryDate)}
+                      </div>
+                      <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                        {product.price != null && (
+                          <>
+                            <span className="font-semibold text-foreground">{product.price.toLocaleString()}원</span>
+                            <span>•</span>
+                          </>
+                        )}
+                        <span>{product.quantity} {product.unit}</span>
+                        <span>•</span>
+                        <span>구매: {getDaysSince(product.purchaseDate) === 0 ? "오늘" : `${getDaysSince(product.purchaseDate)}일 전`}</span>
+                        {product.barcode && (
+                          <>
+                            <span>•</span>
+                            <span className="font-mono">{product.barcode}</span>
+                          </>
+                        )}
+                      </div>
+                      {product.memo && (
+                        <p className="mt-1 text-xs text-muted-foreground">{product.memo}</p>
                       )}
-                      <span>{product.quantity} {product.unit}</span>
-                      <span>•</span>
-                      <span>구매: {getDaysSince(product.purchaseDate) === 0 ? "오늘" : `${getDaysSince(product.purchaseDate)}일 전`}</span>
-                      {product.barcode && (
-                        <>
-                          <span>•</span>
-                          <span className="font-mono">{product.barcode}</span>
-                        </>
-                      )}
                     </div>
-                    {product.memo && (
-                      <p className="mt-1 text-xs text-muted-foreground">{product.memo}</p>
-                    )}
+                    <div className="flex items-center gap-1 ml-2">
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => { e.preventDefault(); setEditProduct(product); }}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={(e) => { e.preventDefault(); handleDelete(product.id); }}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1 ml-2">
-                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditProduct(product)}>
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => handleDelete(product.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </Link>
           ))}
         </div>
       )}
